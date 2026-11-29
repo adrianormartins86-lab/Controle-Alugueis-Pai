@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0B2545">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Gestão de Aluguéis</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+  <!-- ===================== LOGIN ===================== -->
+  <section id="tela-login" class="tela-login" hidden>
+    <div class="login-cartao">
+      <img src="icons/icon-192.png" alt="" class="login-logo">
+      <h1>Gestão de Aluguéis</h1>
+      <p class="sub">Lançamentos, extrato e pendências</p>
+
+      <label class="campo">
+        <span>Usuário</span>
+        <select id="login-usuario" autocomplete="off" data-lpignore="true" data-form-type="other">
+          <option value="">Carregando...</option>
+        </select>
+      </label>
+      <label class="campo">
+        <span>Senha</span>
+        <!-- type="text" + máscara via CSS: o Chrome/Brave não oferece salvar/gerar senha -->
+        <input id="login-senha" type="text" class="senha" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"
+               data-bwignore="true" data-form-type="other" enterkeyhint="go">
+      </label>
+      <label class="check-linha"><input type="checkbox" id="login-manter" checked> <span>Manter conectado neste aparelho</span></label>
+      <p id="login-erro" class="erro" hidden></p>
+      <button id="btn-entrar" class="btn btn-primario btn-grande">Entrar</button>
+      <p class="versao" id="versao-login"></p>
+    </div>
+  </section>
+
+  <!-- ===================== APP ===================== -->
+  <div id="app" hidden>
+    <header class="topo">
+      <button id="btn-menu" class="btn-menu" aria-label="Recolher menu">☰</button>
+      <button id="btn-voltar" class="btn-voltar" aria-label="Voltar" hidden>‹</button>
+      <img src="icons/logo.png" alt="" class="topo-logo" id="topo-logo">
+      <div class="topo-titulo">
+        <strong id="topo-titulo">Painel</strong>
+        <small id="topo-usuario"></small>
+      </div>
+      <button id="btn-recarregar" class="btn-icone" aria-label="Atualizar dados" title="Atualizar dados">⟳</button>
+    </header>
+
+    <main id="conteudo">
+      <!-- ---------- PAINEL ---------- -->
+      <section id="pg-painel" class="pagina"><div id="painel-conteudo"></div></section>
+
+      <!-- ---------- LANÇAR (Demonstrativo mensal) ---------- -->
+      <section id="pg-lancar" class="pagina" hidden>
+        <div class="cartao cab-lanc">
+          <button class="seletor" id="lanc-imovel">
+            <span class="seletor-rotulo">Imóvel</span>
+            <span class="seletor-valor vazio" id="lanc-imovel-valor">Escolha...</span>
+            <span class="seta">›</span>
+          </button>
+          <div class="mes-nav">
+            <button class="btn btn-secundario" id="mes-ant" aria-label="Mês anterior">‹</button>
+            <div class="mes-rotulo"><small>Mês de referência</small><strong id="mes-valor"></strong></div>
+            <button class="btn btn-secundario" id="mes-prox" aria-label="Próximo mês">›</button>
+          </div>
+          <div id="lanc-contrato" class="info-contrato"></div>
+        </div>
+
+        <div id="lanc-corpo" hidden>
+          <div class="saldo-ant" id="lanc-saldo-ant"></div>
+
+          <div class="duas-col">
+            <div class="cartao bloco-grade entradas">
+              <h2 class="titulo-bloco">Entradas <small id="lanc-vcto"></small></h2>
+              <p class="dica">Cada cobrança do mês: aluguel, IPTU, condomínio, multa, acordo...</p>
+              <div id="grade-entradas" class="grade"></div>
+              <div class="chips chips-rapidos" data-grade="entradas"></div>
+              <div class="total-linha"><span>Total das entradas</span><strong id="tot-entradas">R$ 0,00</strong></div>
+              <label class="campo"><span>OBS (entradas)</span><textarea id="obs-entradas" rows="2"></textarea></label>
+            </div>
+
+            <div class="cartao bloco-grade recebido">
+              <h2 class="titulo-bloco">Recebido no mês <small>total ou parcial</small></h2>
+              <p class="dica">O que o inquilino pagou neste mês.</p>
+              <div id="grade-recebido" class="grade"></div>
+              <div class="chips chips-rapidos" data-grade="recebido"></div>
+              <div class="total-linha"><span>Total recebido</span><strong id="tot-recebido">R$ 0,00</strong></div>
+              <label class="campo"><span>OBS (recebido)</span><textarea id="obs-recebido" rows="2"></textarea></label>
+            </div>
+          </div>
+
+          <div id="lanc-resultado" class="resultado"></div>
+
+          <div class="cartao">
+            <label class="campo"><span>OBS finais</span><textarea id="obs-finais" rows="2"></textarea></label>
+            <label class="campo campo-data-lcto"><span>Data do lançamento</span><input id="lanc-data" type="date"></label>
+            <div class="acoes-lanc">
+              <button class="btn btn-secundario" id="btn-pdf-demo">📄 Exportar PDF</button>
+              <button class="btn btn-primario" id="btn-salvar-demo">💾 Salvar demonstrativo</button>
+            </div>
+          </div>
+
+          <h2 class="titulo-secao" id="titulo-ja-lancado">Já lançado</h2>
+          <div id="ja-lancado"></div>
+        </div>
+        <div class="espaco-rodape"></div>
+      </section>
+
+      <!-- ---------- EXTRATO ---------- -->
+      <section id="pg-extrato" class="pagina" hidden>
+        <div class="cartao">
+          <button class="seletor" id="ext-imovel">
+            <span class="seletor-rotulo">Imóvel</span>
+            <span class="seletor-valor vazio" id="ext-imovel-valor">Escolha...</span>
+            <span class="seta">›</span>
+          </button>
+          <div class="linha-2">
+            <label class="campo"><span>De</span><input id="ext-de" type="date"></label>
+            <label class="campo"><span>Até</span><input id="ext-ate" type="date"></label>
+          </div>
+          <div class="chips" id="ext-atalhos">
+            <button data-per="tudo" class="sel">Tudo</button>
+            <button data-per="3m">Últimos 3 meses</button>
+            <button data-per="ano">Este ano</button>
+          </div>
+        </div>
+        <div id="extrato-conteudo"></div>
+      </section>
+
+      <!-- ---------- PENDÊNCIAS ---------- -->
+      <section id="pg-pendencias" class="pagina" hidden><div id="pendencias-conteudo"></div></section>
+
+      <!-- ---------- REAJUSTES ---------- -->
+      <section id="pg-reajustes" class="pagina" hidden><div id="reajustes-conteudo"></div></section>
+
+      <!-- ---------- IMÓVEIS ---------- -->
+      <section id="pg-imoveis" class="pagina" hidden><div id="imoveis-conteudo"></div></section>
+
+      <!-- ---------- USUÁRIOS (admin) ---------- -->
+      <section id="pg-usuarios" class="pagina" hidden><div id="usuarios-conteudo"></div></section>
+
+      <!-- ---------- MAIS (celular) ---------- -->
+      <section id="pg-mais" class="pagina" hidden>
+        <div class="menu-mais">
+          <button data-ir="reajustes"><span class="mm-ic">📈</span><span class="mm-txt"><strong>Reajustes</strong><small>Aplicar reajuste e ver o histórico</small></span><span class="seta">›</span></button>
+          <button data-ir="imoveis"><span class="mm-ic">🏠</span><span class="mm-txt"><strong>Imóveis</strong><small>Inquilinos, valores e datas do contrato</small></span><span class="seta">›</span></button>
+          <button data-ir="usuarios" class="so-admin"><span class="mm-ic">👤</span><span class="mm-txt"><strong>Usuários</strong><small>Criar, inativar e trocar senha</small></span><span class="seta">›</span></button>
+          <button data-acao="senha"><span class="mm-ic">🔑</span><span class="mm-txt"><strong>Minha senha</strong><small>Trocar a minha senha</small></span><span class="seta">›</span></button>
+          <button data-acao="sair"><span class="mm-ic">🚪</span><span class="mm-txt"><strong>Sair</strong><small id="mais-usuario"></small></span><span class="seta">›</span></button>
+        </div>
+        <p class="versao" id="versao-app"></p>
+      </section>
+    </main>
+
+    <nav class="abas">
+      <button data-pg="painel" class="aba ativa"><span class="aba-ic">📊</span><span class="aba-txt">Painel</span></button>
+      <button data-pg="lancar" class="aba"><span class="aba-ic">🧾</span><span class="aba-txt">Lançar</span></button>
+      <button data-pg="extrato" class="aba"><span class="aba-ic">📄</span><span class="aba-txt">Extrato</span></button>
+      <button data-pg="pendencias" class="aba"><span class="aba-ic">⏰</span><span class="aba-txt">Pendências</span><b id="badge-pend" class="badge" hidden></b></button>
+      <button data-pg="mais" class="aba so-celular"><span class="aba-ic">☰</span><span class="aba-txt">Mais</span></button>
+      <!-- só no computador: tudo exposto no menu lateral -->
+      <button data-pg="reajustes" class="aba so-pc"><span class="aba-ic">📈</span><span class="aba-txt">Reajustes</span></button>
+      <button data-pg="imoveis" class="aba so-pc"><span class="aba-ic">🏠</span><span class="aba-txt">Imóveis</span></button>
+      <button data-pg="usuarios" class="aba so-pc so-admin"><span class="aba-ic">👤</span><span class="aba-txt">Usuários</span></button>
+      <div class="abas-rodape so-pc">
+        <button class="aba" data-acao="senha"><span class="aba-ic">🔑</span><span class="aba-txt">Minha senha</span></button>
+        <button class="aba" data-acao="sair"><span class="aba-ic">🚪</span><span class="aba-txt">Sair</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================== GAVETA (bottom sheet / janela) ===================== -->
+  <div id="veu" class="veu" hidden></div>
+  <div id="gaveta" class="gaveta" hidden role="dialog" aria-modal="true">
+    <div class="gaveta-alca"></div>
+    <div id="gaveta-conteudo"></div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="carregando" class="carregando" hidden><div class="spinner"></div></div>
+
+  <script src="config.js?v=1.0.0"></script>
+  <script src="app.js?v=1.0.0"></script>
+  <script src="telas.js?v=1.0.0"></script>
+  <script src="pdf.js?v=1.0.0"></script>
+</body>
+</html>
