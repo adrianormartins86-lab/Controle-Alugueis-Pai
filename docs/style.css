@@ -380,7 +380,15 @@ button.linha-lista:active { background: var(--azul-claro); }
   body.menu-recolhido .aba { justify-content: center; padding: 10px 0; }
 
   #conteudo { margin: 0 0 0 var(--menu-lateral); max-width: none; padding: 20px 26px 30px; transition: margin .18s; }
-  .pagina { max-width: 1120px; margin: 0 auto; }
+  .pagina { max-width: none; margin: 0; }
+  #conteudo { padding: 20px 24px 30px; }
+  /* Extrato: imóvel, datas e atalhos numa linha só */
+  #pg-extrato > .cartao:first-child { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) auto; gap: 14px; align-items: end; }
+  #pg-extrato > .cartao:first-child .seletor,
+  #pg-extrato > .cartao:first-child .campo,
+  #pg-extrato > .cartao:first-child .chips { margin-bottom: 0; }
+  #pg-extrato > .cartao:first-child .chips { flex-wrap: nowrap; padding-bottom: 4px; }
+  .painel-col { grid-template-columns: 1.6fr 1fr; }
   .btn:hover:not(:disabled) { filter: brightness(1.05); }
   .linha-lista:hover, .opcao:hover, .menu-mais button:hover { background: var(--azul-claro); }
 
